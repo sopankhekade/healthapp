@@ -1,47 +1,42 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../domain/usecases/check_auth_status.dart';
-import '../bloc/auth_bloc.dart';
-import '../bloc/auth_event.dart';
-import '../bloc/auth_state.dart';
-import '../../../../core/di/injection.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/router/app_router.dart';
+import '../providers/auth_provider.dart';
 
-class SplashPage extends StatelessWidget {
+class SplashPage extends ConsumerWidget {
   const SplashPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => AuthBloc(getIt<CheckAuthStatus>())..add(AuthCheckRequested()),
-      child: const _SplashView(),
-    );
-  }
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen<AuthState>(authNotifierProvider, (prev, next) {
+      if (next.isAuthenticated) {
+        context.go(AppRouter.home);
+      } else if (prev?.isLoading == true && !next.isLoading && !next.isAuthenticated) {
+        context.go(AppRouter.login);
+      }
+    });
 
-class _SplashView extends StatelessWidget {
-  const _SplashView();
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocListener<AuthBloc, AuthState>(
-        listener: (context, state) {
-          if (state is AuthAuthenticated) {
-            // Navigate to home
-          } else if (state is AuthUnauthenticated) {
-            // Navigate to login
-          }
-        },
-        child: const Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.medical_services, size: 80, color: Colors.teal),
-              SizedBox(height: 24),
-              Text('HealthApp', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-            ],
-          ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.medical_services, size: 80, color: AppColors.primary),
+            const SizedBox(height: 24),
+            Text(
+              'HealthApp',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 32),
+            const CircularProgressIndicator(),
+          ],
         ),
       ),
     );

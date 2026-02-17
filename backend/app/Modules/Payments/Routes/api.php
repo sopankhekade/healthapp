@@ -12,6 +12,7 @@ Route::prefix($prefix)->middleware($middleware)->group(function () {
 
     Route::middleware(['auth:sanctum', 'ensure.access.token'])->group(function () {
         Route::post('payments/create-order', [PaymentController::class, 'createOrder'])->name('payments.create-order');
+        Route::post('payments/verify', [PaymentController::class, 'verify'])->name('payments.verify');
         Route::post('payments/{paymentId}/refunds', [PaymentController::class, 'createRefund'])->name('payments.refunds');
     });
 });

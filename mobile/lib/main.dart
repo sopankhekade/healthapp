@@ -1,14 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'core/di/injection.dart';
-import 'core/network/api_client.dart';
-import 'features/auth/presentation/pages/splash_page.dart';
+import 'core/providers/core_providers.dart';
+import 'core/storage/hive_storage.dart';
+import 'core/theme/app_theme.dart';
+import 'core/router/app_router.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await configureDependencies();
-  runApp(const HealthApp());
+  final storage = HiveStorage();
+  await storage.init();
+  // Firebase + FCM: call PushService.init() when google-services.json / GoogleService-Info.plist are in place
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        localStorageProvider.overrideWithValue(storage),
+      ],
+      child: const HealthApp(),
+    ),
+  );
 }
 
 class HealthApp extends StatelessWidget {
@@ -16,14 +27,13 @@ class HealthApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'HealthApp',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-        useMaterial3: true,
-      ),
-      home: const SplashPage(),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
+      routerConfig: AppRouter.create(),
     );
   }
 }

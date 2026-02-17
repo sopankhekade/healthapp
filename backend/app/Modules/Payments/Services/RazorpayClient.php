@@ -54,6 +54,18 @@ class RazorpayClient
     }
 
     /**
+     * Verify payment success signature from client (order_id|payment_id signed with key_secret).
+     */
+    public function verifyPaymentSignature(string $razorpayOrderId, string $razorpayPaymentId, string $razorpaySignature): void
+    {
+        $this->api->utility->verifyPaymentSignature([
+            'razorpay_order_id' => $razorpayOrderId,
+            'razorpay_payment_id' => $razorpayPaymentId,
+            'razorpay_signature' => $razorpaySignature,
+        ]);
+    }
+
+    /**
      * Create refund (amount in paise).
      */
     public function createRefund(string $paymentId, int $amountPaise, ?string $notes = null): \Razorpay\Api\Refund
